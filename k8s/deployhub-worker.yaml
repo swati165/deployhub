@@ -1,0 +1,82 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: deployhub-worker
+  namespace: deployhub
+  labels:
+    app.kubernetes.io/name: deployhub-worker
+    app.kubernetes.io/part-of: deployhub
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: deployhub-worker
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: deployhub-worker
+        app.kubernetes.io/part-of: deployhub
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 90
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: worker
+          image: __DEPLOYHUB_IMAGE__
+          imagePullPolicy: IfNotPresent
+          command: ["node", "orchestration/worker.js"]
+          envFrom:
+            - configMapRef:
+                name: deployhub-app-config
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: deployhub-api-secrets
+                  key: DATABASE_URL
+          startupProbe:
+            exec:
+              command:
+                - node
+                - -e
+                - "process.exit(require('node:fs').readFileSync('/proc/1/cmdline','utf8').includes('orchestration/worker.js') ? 0 : 1)"
+            periodSeconds: 5
+            failureThreshold: 24
+          readinessProbe:
+            exec:
+              command:
+                - node
+                - --input-type=module
+                - -e
+                - "import('./backend/db.js').then(async({pool})=>{try{const r=await pool.query('SELECT version FROM schema_migrations WHERE version = $1',['0006']);if(r.rowCount!==1)process.exitCode=1}catch{process.exitCode=1}finally{await pool.end()}}).catch(()=>{process.exitCode=1})"
+            periodSeconds: 15
+            timeoutSeconds: 8
+            failureThreshold: 3
+          livenessProbe:
+            exec:
+              command:
+                - node
+                - -e
+                - "process.exit(require('node:fs').readFileSync('/proc/1/cmdline','utf8').includes('orchestration/worker.js') ? 0 : 1)"
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+              ephemeral-storage: 64Mi
+            limits:
+              cpu: "1"
+              memory: 768Mi
+              ephemeral-storage: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]

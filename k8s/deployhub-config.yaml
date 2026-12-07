@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: deployhub-app-config
+  namespace: deployhub
+data:
+  FRONTEND_ORIGIN: "https://deploy-hub.shop"
+  DATABASE_SSL: "false"
+  EXECUTION_PROVIDER: "disabled"
+  ISOLATED_EXECUTOR_ENABLED: "false"
+  SOURCE_RESOLVER: "disabled"
+  REGISTRY_PUSH_ENABLED: "false"
+  REGISTRY_PROVIDER: "disabled"
+  JOB_POLL_INTERVAL_MS: "1000"
+  JOB_LEASE_MS: "30000"
+  JOB_HEARTBEAT_INTERVAL_MS: "10000"
+  JOB_RETRY_BASE_MS: "5000"
+  JOB_RETRY_MAX_MS: "300000"

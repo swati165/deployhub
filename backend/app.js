@@ -143,6 +143,13 @@ export function createApp({
 
   const auth = requireAuth(pool, tokenSecret)
 
+  app.get('/health/live', (_req, res) => res.status(200).json({ status: 'ok' }))
+
+  app.get('/health/ready', asyncRoute(async (_req, res) => {
+    await pool.query('SELECT 1')
+    res.status(200).json({ status: 'ok' })
+  }))
+
   app.get('/api/health', asyncRoute(async (_req, res) => {
     await pool.query('SELECT 1')
     res.json({ status: 'ok' })

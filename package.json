@@ -11,11 +11,12 @@
     "server": "node backend/index.js",
     "worker": "node orchestration/worker.js",
     "migrate": "node database/migrate.js",
-    "test": "npm run test:backend && npm run test:orchestration && npm run test:database",
+    "test": "npm run test:backend && npm run test:orchestration && npm run test:database && npm run test:kubernetes",
     "test:server": "npm test",
     "test:backend": "node --test backend/*.test.js",
     "test:orchestration": "node --test orchestration/*.test.js orchestration/executors/*.test.js",
     "test:database": "node --test database/*.test.js",
+    "test:kubernetes": "node --test k8s/*.test.js",
     "backend:up": "docker compose -f docker/compose.yaml up --build -d db api worker",
     "backend:down": "docker compose -f docker/compose.yaml stop worker api db",
     "app:up": "docker compose -f docker/compose.yaml up --build -d db api worker caddy"
