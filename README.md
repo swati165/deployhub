@@ -2,6 +2,12 @@
 
 DeployHub is a React dashboard and Express API for connecting GitHub projects, tracking deployment jobs, and viewing their logs. Project, deployment, and log data is persisted in PostgreSQL. Deployments are **not simulated**: without the isolated build runner, image registry, and Kubernetes configuration, a requested deployment is recorded as failed with the exact missing prerequisites.
 
+## Project status
+
+- **MVP:** dashboard, API, PostgreSQL persistence, durable deployment jobs and worker are implemented and tested.
+- **In progress:** Kubernetes manifests (API, worker, migration job, network policy, Cloudflare Tunnel) with liveness/readiness probes, on the `deployhub-sydney-k8s-port` branch.
+- **Design:** the original product and architecture design document lives at [swatiparihar18/DeployHub](https://github.com/swatiparihar18/DeployHub).
+
 ## Requirements
 
 - Node.js 20.19+ (or 22+) and npm
