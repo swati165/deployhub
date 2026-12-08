@@ -1,24 +1,60 @@
-/**
- * Simple Auth Helper
- * 
- * Uses localStorage to persist a fake "logged in" state across page reloads.
- * This is a MOCK implementation for now - when the real backend is ready,
- * we'll replace this with actual JWT token validation via an authService.
- */
+const ACCESS_TOKEN_KEY = 'deployflow_access_token'
+const REFRESH_TOKEN_KEY = 'deployflow_refresh_token'
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api')
+  .replace(/\/+$/, '')
 
-const AUTH_KEY = 'deployflow_auth_token'
+async function authenticate(path, credentials) {
+  const response = await fetch(`${API_BASE_URL}/auth/${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(credentials),
+  })
+  const payload = await response.json().catch(() => null)
 
-// Save a fake token after "login"
-export function loginUser() {
-  localStorage.setItem(AUTH_KEY, 'mock_token_123')
+  if (!response.ok) {
+    const error = new Error(payload?.error?.message || 'Unable to authenticate.')
+    error.status = response.status
+    error.code = payload?.error?.code
+    throw error
+  }
+  if (!payload?.access_token || !payload?.refresh_token) {
+    throw new Error('The authentication service returned an invalid response.')
+  }
+
+  localStorage.setItem(ACCESS_TOKEN_KEY, payload.access_token)
+  localStorage.setItem(REFRESH_TOKEN_KEY, payload.refresh_token)
+  return payload.user
 }
 
-// Remove the token on logout
-export function logoutUser() {
-  localStorage.removeItem(AUTH_KEY)
+export async function loginUser(email, password) {
+  return authenticate('login', { email, password })
 }
 
-// Check whether the user is currently "authenticated"
+export async function registerUser(name, email, password) {
+  return authenticate('register', { name, email, password })
+}
+
+export async function logoutUser() {
+  const refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY)
+  try {
+    if (refreshToken) {
+      const response = await fetch(`${API_BASE_URL}/auth/logout`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refresh_token: refreshToken }),
+      })
+      if (!response.ok) {
+        console.error('The API did not revoke the refresh token during logout.')
+      }
+    }
+  } catch (error) {
+    console.error('Could not reach the API to revoke the refresh token.', error)
+  } finally {
+    localStorage.removeItem(ACCESS_TOKEN_KEY)
+    localStorage.removeItem(REFRESH_TOKEN_KEY)
+  }
+}
+
 export function isAuthenticated() {
-  return !!localStorage.getItem(AUTH_KEY)
+  return !!localStorage.getItem(ACCESS_TOKEN_KEY)
 }

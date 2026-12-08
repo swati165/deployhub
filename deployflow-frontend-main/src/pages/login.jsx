@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Boxes, Mail, Lock, Eye, EyeOff, Loader2 } from 'lucide-react'
 import Button from '../components/Button'
@@ -8,8 +8,7 @@ import { loginUser } from '../utils/auth'
 /**
  * Login Page
  * Full-screen auth page - does NOT use DashboardLayout (no sidebar/navbar).
- * Currently uses local state + fake delay to simulate an API call.
- * We'll wire this to a real authService (Axios) in a later step.
+ * Authentication is handled by the DeployHub API.
  */
 function Login() {
   const navigate = useNavigate()
@@ -20,7 +19,7 @@ function Login() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
 
@@ -31,13 +30,16 @@ function Login() {
     }
 
     setLoading(true)
-
-   // TEMP: simulate network delay - will be replaced with real authService.login()
-    setTimeout(() => {
-      loginUser() // saves the mock auth token to localStorage
+    try {
+      await loginUser(email, password)
       setLoading(false)
-      navigate('/') // redirect to Dashboard after "login"
-    }, 1200)
+      navigate('/app') // redirect to Dashboard after login
+    } catch (loginError) {
+      setLoading(false)
+      setError(loginError.status === 401
+        ? 'Email or password is incorrect.'
+        : loginError.message || 'Unable to sign in. Please try again.')
+    }
   }
 
   return (
@@ -143,9 +145,7 @@ function Login() {
         {/* Footer note */}
         <p className="text-center text-xs text-text-tertiary mt-6">
           Don't have an account?{' '}
-          <a href="#" className="text-brand-primary hover:underline">
-            Contact your admin
-          </a>
+          <Link to="/signup" className="text-brand-primary hover:underline">Create one</Link>
         </p>
       </motion.div>
     </div>

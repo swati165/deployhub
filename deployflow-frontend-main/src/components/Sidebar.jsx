@@ -20,12 +20,12 @@ import {
  */
 function Sidebar({ isOpen, onClose }) {
   const navItems = [
-    { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
-    { to: '/projects', label: 'Projects', icon: FolderKanban },
-    { to: '/deployments', label: 'Deployments', icon: Rocket },
-    { to: '/logs', label: 'Logs', icon: Terminal },
-    { to: '/monitoring', label: 'Monitoring', icon: Activity },
-    { to: '/settings', label: 'Settings', icon: Settings },
+    { to: '/app', label: 'Dashboard', icon: LayoutDashboard, end: true },
+    { to: '/app/projects', label: 'Projects', icon: FolderKanban },
+    { to: '/app/deployments', label: 'Deployments', icon: Rocket },
+    { to: '/app/logs', label: 'Logs', icon: Terminal },
+    { to: '/app/monitoring', label: 'Monitoring', icon: Activity },
+    { to: '/app/settings', label: 'Settings', icon: Settings },
   ]
 
   return (
@@ -34,7 +34,7 @@ function Sidebar({ isOpen, onClose }) {
       {isOpen && (
         <div
           onClick={onClose}
-          className="fixed inset-0 bg-black/60 z-30 lg:hidden"
+          className="fixed inset-0 bg-slate-900/30 z-30 lg:hidden"
         />
       )}
 

@@ -25,7 +25,7 @@ function Button({
   // Variant-specific color styles
   const variants = {
     primary:
-      'bg-brand-primary text-white hover:bg-indigo-500 shadow-lg shadow-brand-primary/20',
+      'bg-brand-primary text-white hover:bg-pink-700 shadow-lg shadow-brand-primary/20',
     secondary:
       'bg-bg-hover text-text-primary border border-border-strong hover:bg-bg-card',
     danger:

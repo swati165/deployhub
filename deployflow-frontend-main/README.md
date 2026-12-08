@@ -8,7 +8,7 @@ A modern, full-featured DevOps SaaS dashboard for managing deployments, monitori
 
 ## ✨ Features
 
-- 🔐 **Authentication** — Protected routes with session persistence
+- 🔐 **Authentication** — API-backed sign-up and sign-in with session persistence
 - 📊 **Dashboard** — Real-time stats, deployment history charts, recent activity
 - 📁 **Projects Management** — Searchable/filterable project grid with detailed views
 - 🚀 **Deployment Tracking** — Full deployment history with status filters
@@ -30,7 +30,7 @@ A modern, full-featured DevOps SaaS dashboard for managing deployments, monitori
 | **Framer Motion** | Animations & transitions |
 | **Recharts** | Data visualization (charts) |
 | **Lucide React** | Icon library |
-| **Axios** | HTTP client (for future backend integration) |
+| **Fetch API** | HTTP client for authentication |
 
 ---
 
@@ -48,19 +48,26 @@ A modern, full-featured DevOps SaaS dashboard for managing deployments, monitori
 
 ### Installation
 
+For a local sign-up/sign-in demo without PostgreSQL, open two terminals from
+the repository root:
+
 ```bash
-# Clone the repository
-git clone <your-repo-url>
-cd FRONTEND
-
-# Install dependencies
-npm install
-
-# Start development server
-npm run dev
+# Terminal 1: temporary, loopback-only auth API
+cd deployflow-backend-main
+npm run dev:auth
 ```
 
-The app will be available at `http://localhost:5173`
+```bash
+# Terminal 2: frontend and same-origin /api proxy
+cd deployflow-frontend-main
+npm run dev -- --host 127.0.0.1
+```
+
+Open `http://127.0.0.1:5173`. The public landing page is `/`, account creation
+is `/signup`, and sign-in is `/login`. Keep both processes running while using
+the demo. The local auth API uses an in-memory database, so accounts and
+sessions are erased when it stops; GitHub integration, customer builds,
+execution, and image publishing are disabled.
 
 ### Build for Production
 
@@ -70,11 +77,13 @@ npm run build
 
 ---
 
-## 🔑 Demo Login
+## 🔑 Authentication
 
-This frontend currently uses a **mock authentication system** (no real backend yet). Any email and password combination will work:    Email: demo@deployflow.app
-                          Password: any password
-
+Sign-up and sign-in use the DeployHub API. For persistent development or
+production, configure the backend with PostgreSQL and its required environment
+settings instead of `npm run dev:auth`. New accounts require a password of at
+least 12 characters. There is no mock/demo login; the old
+`demo@deployflow.app` credentials no longer apply.
 
 ---
 
@@ -83,14 +92,17 @@ This frontend currently uses a **mock authentication system** (no real backend y
 | Page | Route | Description |
 |---|---|---|
 | Login | `/login` | Authentication entry point |
-| Dashboard | `/` | Overview stats, charts, recent deployments |
-| Projects | `/projects` | Grid of all projects with search/filter |
-| Project Details | `/projects/:id` | Project overview, deployments, env vars, settings |
-| Deployments | `/deployments` | All deployments across projects |
-| Deployment Details | `/deployments/:id` | Timeline + build logs for a deployment |
-| Logs | `/logs` | Live-streaming logs across all services |
-| Monitoring | `/monitoring` | CPU/Memory charts + pod status |
-| Settings | `/settings` | Profile, notifications, API keys |
+| Landing | `/` | Public product introduction |
+| Sign up | `/signup` | Create an account through the API |
+| Login | `/login` | Authenticate through the API |
+| Dashboard | `/app` | Overview stats, charts, recent deployments |
+| Projects | `/app/projects` | Grid of all projects with search/filter |
+| Project Details | `/app/projects/:id` | Project overview, deployments, env vars, settings |
+| Deployments | `/app/deployments` | All deployments across projects |
+| Deployment Details | `/app/deployments/:id` | Timeline + build logs for a deployment |
+| Logs | `/app/logs` | Live-streaming logs across all services |
+| Monitoring | `/app/monitoring` | CPU/Memory charts + pod status |
+| Settings | `/app/settings` | Profile, notifications, API keys |
 
 ---
 

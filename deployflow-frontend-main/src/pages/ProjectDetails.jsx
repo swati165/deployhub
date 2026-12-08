@@ -23,7 +23,7 @@ function ProjectDetails() {
     return (
       <div className="text-center py-16">
         <p className="text-text-secondary">Project not found.</p>
-        <Button variant="ghost" className="mt-4" onClick={() => navigate('/projects')}>
+        <Button variant="ghost" className="mt-4" onClick={() => navigate('/app/projects')}>
           <ArrowLeft size={16} /> Back to Projects
         </Button>
       </div>
@@ -41,7 +41,7 @@ function ProjectDetails() {
     <div className="space-y-6">
       {/* Back link */}
       <button
-        onClick={() => navigate('/projects')}
+        onClick={() => navigate('/app/projects')}
         className="flex items-center gap-1.5 text-text-secondary hover:text-text-primary text-sm transition-colors"
       >
         <ArrowLeft size={16} /> Back to Projects

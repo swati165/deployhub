@@ -19,7 +19,7 @@ function DeploymentDetails() {
     return (
       <div className="text-center py-16">
         <p className="text-text-secondary">Deployment not found.</p>
-        <Button variant="ghost" className="mt-4" onClick={() => navigate('/deployments')}>
+        <Button variant="ghost" className="mt-4" onClick={() => navigate('/app/deployments')}>
           <ArrowLeft size={16} /> Back to Deployments
         </Button>
       </div>
@@ -32,7 +32,7 @@ function DeploymentDetails() {
     <div className="space-y-6">
       {/* Back link */}
       <button
-        onClick={() => navigate('/deployments')}
+        onClick={() => navigate('/app/deployments')}
         className="flex items-center gap-1.5 text-text-secondary hover:text-text-primary text-sm transition-colors"
       >
         <ArrowLeft size={16} /> Back to Deployments

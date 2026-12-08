@@ -1,25 +1,28 @@
 import { Routes, Route } from 'react-router-dom'
-import DashboardLayout from './layouts/DashboardLayout'
-import ProtectedRoute from './components/ProtectedRoute'
-import Login from './pages/Login'
+import DashboardLayout from './layouts/Dashboardlayout'
+import ProtectedRoute from './components/protectedRoute'
+import Login from './pages/login'
+import Signup from './pages/Signup'
+import Landing from './pages/Landing'
 import Dashboard from './pages/Dashboard'
 import Projects from './pages/Projects'
 import ProjectDetails from './pages/ProjectDetails'
-import Deployments from './pages/Deployments'
+import Deployments from './pages/deployments'
 import DeploymentDetails from './pages/DeploymentDetails'
 import Logs from './pages/Logs'
-import Monitoring from './pages/Monitoring'
+import Monitoring from './pages/monitoring'
 import Settings from './pages/Settings'
 
 function App() {
   return (
     <Routes>
-      {/* Public route - no auth required */}
+      <Route path="/" element={<Landing />} />
       <Route path="/login" element={<Login />} />
+      <Route path="/signup" element={<Signup />} />
 
       {/* Protected routes - user must be logged in to access these */}
       <Route
-        path="/"
+        path="/app"
         element={
           <ProtectedRoute>
             <DashboardLayout />

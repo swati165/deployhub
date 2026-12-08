@@ -12,9 +12,12 @@ import { logoutUser } from '../utils/auth'
 function Navbar({ onMenuClick }) {
   const navigate = useNavigate()
 
-  const handleLogout = () => {
-    logoutUser()
-    navigate('/login')
+  const handleLogout = async () => {
+    try {
+      await logoutUser()
+    } finally {
+      navigate('/login')
+    }
   }
 
   return (

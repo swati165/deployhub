@@ -28,7 +28,7 @@ function TerminalLogViewer({ logs }) {
   }
 
   return (
-    <div className="bg-[#0a0a0f] border border-border-subtle rounded-xl overflow-hidden">
+    <div className="bg-slate-50 border border-border-subtle rounded-xl overflow-hidden">
       {/* Terminal header bar - mimics a real terminal window */}
       <div className="flex items-center gap-2 px-4 py-3 border-b border-border-subtle bg-bg-secondary">
         <div className="flex gap-1.5">

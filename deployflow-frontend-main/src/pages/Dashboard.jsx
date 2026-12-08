@@ -19,7 +19,7 @@ import {
 
 /**
  * Custom Tooltip for the Recharts Area Chart
- * Styled to match our dark glassmorphism theme instead of
+ * Styled to match our light glass theme instead of
  * Recharts' default white tooltip.
  */
 function CustomTooltip({ active, payload, label }) {
@@ -96,25 +96,25 @@ function Dashboard() {
             <defs>
               {/* Gradient fill for the "success" area */}
               <linearGradient id="successGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#22c55e" stopOpacity={0.4} />
-                <stop offset="95%" stopColor="#22c55e" stopOpacity={0} />
+                <stop offset="5%" stopColor="#16a34a" stopOpacity={0.4} />
+                <stop offset="95%" stopColor="#16a34a" stopOpacity={0} />
               </linearGradient>
               {/* Gradient fill for the "failed" area */}
               <linearGradient id="failedGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#ef4444" stopOpacity={0.4} />
-                <stop offset="95%" stopColor="#ef4444" stopOpacity={0} />
+                <stop offset="5%" stopColor="#dc2626" stopOpacity={0.4} />
+                <stop offset="95%" stopColor="#dc2626" stopOpacity={0} />
               </linearGradient>
             </defs>
 
-            <CartesianGrid strokeDasharray="3 3" stroke="#22222e" vertical={false} />
-            <XAxis dataKey="day" stroke="#6b7280" fontSize={12} tickLine={false} axisLine={false} />
-            <YAxis stroke="#6b7280" fontSize={12} tickLine={false} axisLine={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke="#f1e4ec" vertical={false} />
+            <XAxis dataKey="day" stroke="#64748b" fontSize={12} tickLine={false} axisLine={false} />
+            <YAxis stroke="#64748b" fontSize={12} tickLine={false} axisLine={false} />
             <Tooltip content={<CustomTooltip />} />
 
             <Area
               type="monotone"
               dataKey="success"
-              stroke="#22c55e"
+              stroke="#16a34a"
               strokeWidth={2}
               fill="url(#successGradient)"
               name="Success"
@@ -122,7 +122,7 @@ function Dashboard() {
             <Area
               type="monotone"
               dataKey="failed"
-              stroke="#ef4444"
+              stroke="#dc2626"
               strokeWidth={2}
               fill="url(#failedGradient)"
               name="Failed"

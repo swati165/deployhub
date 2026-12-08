@@ -19,7 +19,7 @@ function ProjectCard({ project }) {
   const badgeStatus = project.status === 'building' ? 'pending' : project.status === 'active' ? 'success' : 'failed'
 
   return (
-    <Card hover onClick={() => navigate(`/projects/${project.id}`)}>
+    <Card hover onClick={() => navigate(`/app/projects/${project.id}`)}>
       {/* Header: name + status */}
       <div className="flex items-start justify-between mb-3">
         <div>

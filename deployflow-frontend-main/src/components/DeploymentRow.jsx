@@ -18,7 +18,7 @@ function DeploymentRow({ deployment, showProject = true }) {
 
   return (
     <div
-      onClick={() => navigate(`/deployments/${deployment.id}`)}
+      onClick={() => navigate(`/app/deployments/${deployment.id}`)}
       className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-0 justify-between py-4 px-4 border-b border-border-subtle last:border-0 hover:bg-bg-hover cursor-pointer transition-colors rounded-lg"
     >
       {/* Left: status + commit info */}
