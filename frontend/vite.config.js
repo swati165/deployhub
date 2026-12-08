@@ -26,11 +26,8 @@ export default defineConfig({
     emptyOutDir: true,
   },
   server: {
-    proxy: {
-      '/api': 'http://localhost:5000',
-    },
-  },
-  server: {
+    // 127.0.0.1 instead of localhost: on Windows "localhost" can resolve to
+    // IPv6 (::1) while the API listens on IPv4, which breaks the proxy
     host: '127.0.0.1',
     proxy: {
       '/api': {
