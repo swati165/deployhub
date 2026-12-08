@@ -1,6 +1,8 @@
 import { Routes, Route } from 'react-router-dom'
 import DashboardLayout from './layouts/Dashboardlayout'
 import ProtectedRoute from './components/protectedRoute'
+import PublicOnlyRoute from './components/PublicOnlyRoute'
+import NotFound from './pages/NotFound'
 import Login from './pages/login'
 import Signup from './pages/Signup'
 import Landing from './pages/Landing'
@@ -17,8 +19,9 @@ function App() {
   return (
     <Routes>
       <Route path="/" element={<Landing />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/signup" element={<Signup />} />
+      {/* Signed-in users skip these and go straight to the dashboard */}
+      <Route path="/login" element={<PublicOnlyRoute><Login /></PublicOnlyRoute>} />
+      <Route path="/signup" element={<PublicOnlyRoute><Signup /></PublicOnlyRoute>} />
 
       {/* Protected routes - user must be logged in to access these */}
       <Route
@@ -38,6 +41,9 @@ function App() {
         <Route path="monitoring" element={<Monitoring />} />
         <Route path="settings" element={<Settings />} />
       </Route>
+
+      {/* Any other URL - show a friendly 404 instead of a blank page */}
+      <Route path="*" element={<NotFound />} />
     </Routes>
   )
 }

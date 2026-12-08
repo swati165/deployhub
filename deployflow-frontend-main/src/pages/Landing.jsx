@@ -1,5 +1,6 @@
 import { ArrowRight, Boxes, CheckCircle2, GitBranch, Layers3, ShieldCheck, Zap } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { isAuthenticated } from '../utils/auth'
 
 const highlights = [
   {
@@ -20,6 +21,9 @@ const highlights = [
 ]
 
 function Landing() {
+  // A signed-in visitor gets "Go to dashboard" instead of Sign in / Sign up
+  const signedIn = isAuthenticated()
+
   return (
     <div className="min-h-screen overflow-hidden bg-bg-primary text-text-primary">
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
@@ -39,18 +43,29 @@ function Landing() {
           <a href="#features" className="hidden px-4 py-2 text-sm text-text-secondary transition hover:text-text-primary sm:inline-flex">
             Features
           </a>
-          <Link
-            to="/login"
-            className="inline-flex items-center rounded-lg px-3 py-2.5 text-sm font-medium text-text-secondary transition hover:text-text-primary"
-          >
-            Sign in
-          </Link>
-          <Link
-            to="/signup"
-            className="inline-flex items-center gap-2 rounded-lg border border-brand-primary/30 bg-brand-primary/15 px-4 py-2.5 text-sm font-semibold text-brand-primary transition hover:border-brand-primary/60 hover:bg-brand-primary/25"
-          >
-            Sign up <ArrowRight size={15} />
-          </Link>
+          {signedIn ? (
+            <Link
+              to="/app"
+              className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg border border-brand-primary/30 bg-brand-primary/15 px-4 py-2.5 text-sm font-semibold text-brand-primary transition hover:border-brand-primary/60 hover:bg-brand-primary/25"
+            >
+              Go to dashboard <ArrowRight size={15} />
+            </Link>
+          ) : (
+            <>
+              <Link
+                to="/login"
+                className="inline-flex items-center whitespace-nowrap rounded-lg px-3 py-2.5 text-sm font-medium text-text-secondary transition hover:text-text-primary"
+              >
+                Sign in
+              </Link>
+              <Link
+                to="/signup"
+                className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg border border-brand-primary/30 bg-brand-primary/15 px-4 py-2.5 text-sm font-semibold text-brand-primary transition hover:border-brand-primary/60 hover:bg-brand-primary/25"
+              >
+                Sign up <ArrowRight size={15} />
+              </Link>
+            </>
+          )}
         </nav>
       </header>
 
@@ -74,14 +89,16 @@ function Landing() {
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-4">
               <Link
-                to="/signup"
+                to={signedIn ? '/app' : '/signup'}
                 className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-brand-primary to-brand-secondary px-6 py-3.5 text-sm font-semibold text-white shadow-xl shadow-brand-primary/25 transition hover:-translate-y-0.5 hover:shadow-brand-primary/40"
               >
-                Create your account <ArrowRight size={17} />
+                {signedIn ? 'Open your dashboard' : 'Create your account'} <ArrowRight size={17} />
               </Link>
-              <Link to="/login" className="rounded-xl px-5 py-3.5 text-sm font-medium text-text-secondary transition hover:text-text-primary">
-                I already have an account
-              </Link>
+              {!signedIn && (
+                <Link to="/login" className="rounded-xl px-5 py-3.5 text-sm font-medium text-text-secondary transition hover:text-text-primary">
+                  I already have an account
+                </Link>
+              )}
             </div>
             <div className="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-xs text-text-tertiary">
               <span className="inline-flex items-center gap-2"><CheckCircle2 size={15} className="text-status-success" /> Project overview</span>
@@ -124,7 +141,7 @@ function Landing() {
                     <p className="text-sm font-semibold">Recent deployments</p>
                     <p className="mt-0.5 text-[11px] text-text-tertiary">Track every change from commit to release</p>
                   </div>
-                  <span className="text-[11px] text-brand-primary">View all</span>
+                  <span className="text-[11px] text-text-tertiary">Sample data</span>
                 </div>
                 <div className="space-y-2">
                   {[
@@ -183,12 +200,20 @@ function Landing() {
                 <p className="mt-1.5 text-sm text-text-secondary">Create an account or sign in to your DeployFlow workspace.</p>
               </div>
               <div className="flex shrink-0 gap-3">
-                <Link to="/login" className="inline-flex items-center gap-2 rounded-lg border border-border-strong px-5 py-3 text-sm font-semibold transition hover:bg-bg-hover">
-                  Sign in
-                </Link>
-                <Link to="/signup" className="inline-flex items-center gap-2 rounded-lg bg-brand-primary px-5 py-3 text-sm font-semibold text-white transition hover:bg-pink-700">
-                  Sign up <ArrowRight size={16} />
-                </Link>
+                {signedIn ? (
+                  <Link to="/app" className="inline-flex items-center gap-2 rounded-lg bg-brand-primary px-5 py-3 text-sm font-semibold text-white transition hover:bg-pink-700">
+                    Go to dashboard <ArrowRight size={16} />
+                  </Link>
+                ) : (
+                  <>
+                    <Link to="/login" className="inline-flex items-center gap-2 rounded-lg border border-border-strong px-5 py-3 text-sm font-semibold transition hover:bg-bg-hover">
+                      Sign in
+                    </Link>
+                    <Link to="/signup" className="inline-flex items-center gap-2 rounded-lg bg-brand-primary px-5 py-3 text-sm font-semibold text-white transition hover:bg-pink-700">
+                      Sign up <ArrowRight size={16} />
+                    </Link>
+                  </>
+                )}
               </div>
             </div>
           </div>

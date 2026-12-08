@@ -16,7 +16,7 @@ function Navbar({ onMenuClick }) {
     try {
       await logoutUser()
     } finally {
-      navigate('/login')
+      navigate('/') // back to the public home page
     }
   }
 

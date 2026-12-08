@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Boxes, Mail, Lock, Eye, EyeOff, Loader2 } from 'lucide-react'
+import { Boxes, Mail, Lock, Eye, EyeOff, Loader2, ArrowLeft } from 'lucide-react'
 import Button from '../components/Button'
 import { loginUser } from '../utils/auth'
 
@@ -48,6 +48,11 @@ function Login() {
       <div className="absolute top-0 left-1/4 w-96 h-96 bg-brand-primary/20 rounded-full blur-[120px]" />
       <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-brand-secondary/20 rounded-full blur-[120px]" />
 
+      {/* Way back to the public home page */}
+      <Link to="/" className="absolute top-5 left-5 z-20 inline-flex items-center gap-1.5 text-sm text-text-secondary hover:text-brand-primary transition-colors">
+        <ArrowLeft size={16} /> Back to home
+      </Link>
+
       {/* Auth Card */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
@@ -57,9 +62,9 @@ function Login() {
       >
         {/* Logo */}
         <div className="flex flex-col items-center mb-8">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-brand-primary to-brand-secondary flex items-center justify-center mb-3">
+          <Link to="/" aria-label="DeployFlow home" className="w-12 h-12 rounded-xl bg-gradient-to-br from-brand-primary to-brand-secondary flex items-center justify-center mb-3">
             <Boxes size={24} className="text-white" />
-          </div>
+          </Link>
           <h1 className="text-xl font-bold">Welcome to DeployFlow</h1>
           <p className="text-text-secondary text-sm mt-1">
             Sign in to manage your deployments
