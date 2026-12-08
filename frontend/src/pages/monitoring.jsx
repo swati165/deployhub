@@ -14,7 +14,7 @@ import Badge from '../components/Badge'
 import { initialMetrics, pods } from '../utils/mockData'
 
 /**
- * Custom Tooltip for metric charts - matches our dark glass theme
+ * Custom Tooltip for metric charts - matches our light glass theme
  */
 function MetricTooltip({ active, payload, label }) {
   if (!active || !payload || !payload.length) return null
@@ -135,14 +135,14 @@ function Monitoring() {
           <h2 className="font-semibold mb-4">CPU Usage</h2>
           <ResponsiveContainer width="100%" height={220}>
             <LineChart data={metrics}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#22222e" vertical={false} />
-              <XAxis dataKey="time" stroke="#6b7280" fontSize={11} tickLine={false} axisLine={false} />
-              <YAxis stroke="#6b7280" fontSize={11} tickLine={false} axisLine={false} domain={[0, 100]} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#f1e4ec" vertical={false} />
+              <XAxis dataKey="time" stroke="#64748b" fontSize={11} tickLine={false} axisLine={false} />
+              <YAxis stroke="#64748b" fontSize={11} tickLine={false} axisLine={false} domain={[0, 100]} />
               <Tooltip content={<MetricTooltip />} />
               <Line
                 type="monotone"
                 dataKey="cpu"
-                stroke="#6366f1"
+                stroke="#db2777"
                 strokeWidth={2}
                 dot={false}
                 name="CPU"
@@ -156,14 +156,14 @@ function Monitoring() {
           <h2 className="font-semibold mb-4">Memory Usage</h2>
           <ResponsiveContainer width="100%" height={220}>
             <LineChart data={metrics}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#22222e" vertical={false} />
-              <XAxis dataKey="time" stroke="#6b7280" fontSize={11} tickLine={false} axisLine={false} />
-              <YAxis stroke="#6b7280" fontSize={11} tickLine={false} axisLine={false} domain={[0, 100]} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#f1e4ec" vertical={false} />
+              <XAxis dataKey="time" stroke="#64748b" fontSize={11} tickLine={false} axisLine={false} />
+              <YAxis stroke="#64748b" fontSize={11} tickLine={false} axisLine={false} domain={[0, 100]} />
               <Tooltip content={<MetricTooltip />} />
               <Line
                 type="monotone"
                 dataKey="memory"
-                stroke="#8b5cf6"
+                stroke="#2bb3b8"
                 strokeWidth={2}
                 dot={false}
                 name="Memory"

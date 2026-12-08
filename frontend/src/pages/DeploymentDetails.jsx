@@ -52,14 +52,14 @@ function DeploymentDetails() {
     return (
       <div className="text-center py-16">
         <p className="text-text-secondary">{error || 'Deployment not found.'}</p>
-        <Button variant="ghost" className="mt-4" onClick={() => navigate('/deployments')}><ArrowLeft size={16} /> Back to Deployments</Button>
+        <Button variant="ghost" className="mt-4" onClick={() => navigate('/app/deployments')}><ArrowLeft size={16} /> Back to Deployments</Button>
       </div>
     )
   }
 
   return (
     <div className="space-y-6">
-      <button onClick={() => navigate('/deployments')} className="flex items-center gap-1.5 text-text-secondary hover:text-text-primary text-sm">
+      <button onClick={() => navigate('/app/deployments')} className="flex items-center gap-1.5 text-text-secondary hover:text-text-primary text-sm">
         <ArrowLeft size={16} /> Back to Deployments
       </button>
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">

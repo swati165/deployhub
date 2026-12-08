@@ -6,7 +6,6 @@ import {
   Terminal,
   Activity,
   Settings,
-  Boxes,
   X,
 } from 'lucide-react'
 
@@ -20,12 +19,12 @@ import {
  */
 function Sidebar({ isOpen, onClose }) {
   const navItems = [
-    { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
-    { to: '/projects', label: 'Projects', icon: FolderKanban },
-    { to: '/deployments', label: 'Deployments', icon: Rocket },
-    { to: '/logs', label: 'Logs', icon: Terminal },
-    { to: '/monitoring', label: 'Monitoring', icon: Activity },
-    { to: '/settings', label: 'Settings', icon: Settings },
+    { to: '/app', label: 'Dashboard', icon: LayoutDashboard, end: true },
+    { to: '/app/projects', label: 'Projects', icon: FolderKanban },
+    { to: '/app/deployments', label: 'Deployments', icon: Rocket },
+    { to: '/app/logs', label: 'Logs', icon: Terminal },
+    { to: '/app/monitoring', label: 'Monitoring', icon: Activity },
+    { to: '/app/settings', label: 'Settings', icon: Settings },
   ]
 
   return (
@@ -34,7 +33,7 @@ function Sidebar({ isOpen, onClose }) {
       {isOpen && (
         <div
           onClick={onClose}
-          className="fixed inset-0 bg-black/60 z-30 lg:hidden"
+          className="fixed inset-0 bg-slate-900/30 z-30 lg:hidden"
         />
       )}
 
@@ -50,9 +49,7 @@ function Sidebar({ isOpen, onClose }) {
         {/* Logo / Brand + mobile close button */}
         <div className="flex items-center justify-between px-6 h-16 border-b border-border-subtle">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-primary to-brand-secondary flex items-center justify-center">
-              <Boxes size={18} className="text-white" />
-            </div>
+            <img src="/logo.png" alt="" className="w-8 h-8 rounded-lg shadow-sm" />
             <span className="font-bold text-lg tracking-tight">DeployHub</span>
           </div>
           {/* Close button - only visible on mobile */}

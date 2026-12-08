@@ -2,7 +2,11 @@ import { lazy, Suspense, useEffect } from 'react'
 import { Routes, Route, useNavigate } from 'react-router-dom'
 import DashboardLayout from './layouts/Dashboardlayout'
 import ProtectedRoute from './components/protectedRoute'
+import PublicOnlyRoute from './components/PublicOnlyRoute'
+import NotFound from './pages/NotFound'
 import Login from './pages/login'
+import Signup from './pages/Signup'
+import Landing from './pages/Landing'
 import Dashboard from './pages/Dashboard'
 import Projects from './pages/Projects'
 import ProjectDetails from './pages/ProjectDetails'
@@ -16,6 +20,7 @@ const Monitoring = lazy(() => import('./pages/monitoring'))
 function App() {
   const navigate = useNavigate()
 
+  // If the API says the session has expired (401), send the user to sign in again
   useEffect(() => {
     const redirectToLogin = () => navigate('/login', { replace: true })
     window.addEventListener('deployhub:unauthorized', redirectToLogin)
@@ -25,12 +30,15 @@ function App() {
   return (
     <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-text-secondary">Loading DeployHub...</div>}>
     <Routes>
-      {/* Public route - no auth required */}
-      <Route path="/login" element={<Login />} />
+      {/* Public home page - the first thing a visitor sees */}
+      <Route path="/" element={<Landing />} />
+      {/* Signed-in users skip these and go straight to the dashboard */}
+      <Route path="/login" element={<PublicOnlyRoute><Login /></PublicOnlyRoute>} />
+      <Route path="/signup" element={<PublicOnlyRoute><Signup /></PublicOnlyRoute>} />
 
       {/* Protected routes - user must be logged in to access these */}
       <Route
-        path="/"
+        path="/app"
         element={
           <ProtectedRoute>
             <DashboardLayout />
@@ -46,6 +54,9 @@ function App() {
         <Route path="monitoring" element={<Monitoring />} />
         <Route path="settings" element={<Settings />} />
       </Route>
+
+      {/* Any other URL - show a friendly 404 instead of a blank page */}
+      <Route path="*" element={<NotFound />} />
     </Routes>
     </Suspense>
   )

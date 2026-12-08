@@ -1,16 +1,20 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Boxes, Mail, Lock, Eye, EyeOff, Loader2, GitBranch } from 'lucide-react'
+import { Mail, Lock, Eye, EyeOff, Loader2, GitBranch, ArrowLeft } from 'lucide-react'
 import Button from '../components/Button'
 import { loginUser } from '../utils/auth'
 import { apiRequest } from '../utils/api'
 
+/**
+ * Login Page
+ * Full-screen sign-in page - does NOT use DashboardLayout (no sidebar/navbar).
+ * New accounts are created on the separate /signup page.
+ */
 function Login() {
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [isRegistering, setIsRegistering] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -18,18 +22,14 @@ function Login() {
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
-    if (isRegistering && password.length < 12) {
-      setError('Use a password with at least 12 characters.')
-      return
-    }
     setLoading(true)
     try {
-      const result = await apiRequest(`/auth/${isRegistering ? 'register' : 'login'}`, {
+      const result = await apiRequest('/auth/login', {
         method: 'POST',
         body: JSON.stringify({ email, password }),
       })
       loginUser(result.token)
-      navigate('/', { replace: true })
+      navigate('/app', { replace: true }) // go to the Dashboard after signing in
     } catch (requestError) {
       setError(requestError.message)
     } finally {
@@ -43,6 +43,11 @@ function Login() {
       <div className="absolute top-0 left-1/4 w-96 h-96 bg-brand-primary/20 rounded-full blur-[120px]" />
       <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-brand-secondary/20 rounded-full blur-[120px]" />
 
+      {/* Way back to the public home page */}
+      <Link to="/" className="absolute top-5 left-5 z-20 inline-flex items-center gap-1.5 text-sm text-text-secondary hover:text-brand-primary transition-colors">
+        <ArrowLeft size={16} /> Back to home
+      </Link>
+
       {/* Auth Card */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
@@ -52,13 +57,11 @@ function Login() {
       >
         {/* Logo */}
         <div className="flex flex-col items-center mb-8">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-brand-primary to-brand-secondary flex items-center justify-center mb-3">
-            <Boxes size={24} className="text-white" />
-          </div>
-          <h1 className="text-xl font-bold">{isRegistering ? 'Create your workspace' : 'Welcome to DeployHub'}</h1>
-          <p className="text-text-secondary text-sm mt-1">
-            {isRegistering ? 'Start shipping your projects with confidence' : 'Sign in to manage your deployments'}
-          </p>
+          <Link to="/" aria-label="DeployHub home" className="mb-3">
+            <img src="/logo.png" alt="" className="w-16 h-16 rounded-2xl shadow-lg shadow-pink-900/25" />
+          </Link>
+          <h1 className="text-xl font-bold">Welcome to DeployHub</h1>
+          <p className="text-text-secondary text-sm mt-1">Sign in to manage your deployments</p>
         </div>
 
         {error && (
@@ -98,9 +101,8 @@ function Login() {
                 type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder={isRegistering ? 'At least 12 characters' : 'Your password'}
-                autoComplete={isRegistering ? 'new-password' : 'current-password'}
-                minLength={isRegistering ? 12 : 1}
+                placeholder="Your password"
+                autoComplete="current-password"
                 required
                 className="bg-transparent outline-none text-sm w-full placeholder:text-text-tertiary"
               />
@@ -125,23 +127,17 @@ function Login() {
             {loading ? (
               <>
                 <Loader2 size={18} className="animate-spin" />
-                {isRegistering ? 'Creating account...' : 'Signing in...'}
+                Signing in...
               </>
             ) : (
-              isRegistering ? 'Create Account' : 'Sign In'
+              'Sign In'
             )}
           </Button>
         </form>
 
         <p className="text-center text-xs text-text-tertiary mt-6">
-          {isRegistering ? 'Already have an account? ' : "Don't have an account? "}
-          <button
-            type="button"
-            onClick={() => { setError(''); setIsRegistering((value) => !value) }}
-            className="text-brand-primary hover:underline"
-          >
-            {isRegistering ? 'Sign in' : 'Create an account'}
-          </button>
+          Don&apos;t have an account?{' '}
+          <Link to="/signup" className="text-brand-primary hover:underline">Create one</Link>
         </p>
         <p className="text-center text-[11px] text-text-tertiary mt-3 flex items-center justify-center gap-1">
           <GitBranch size={12} /> Deployments currently support public GitHub repositories

@@ -23,7 +23,7 @@ function ProjectCard({ project }) {
   const stack = project.techStack || (project.stack ? [project.stack] : [])
 
   return (
-    <Card hover onClick={() => navigate(`/projects/${project.id}`)}>
+    <Card hover onClick={() => navigate(`/app/projects/${project.id}`)}>
       {/* Header: name + status */}
       <div className="flex items-start justify-between mb-3">
         <div>

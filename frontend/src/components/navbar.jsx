@@ -21,9 +21,12 @@ function Navbar({ onMenuClick }) {
       .catch(() => setEmail('Account unavailable'))
   }, [])
 
-  const handleLogout = () => {
-    logoutUser()
-    navigate('/login')
+  const handleLogout = async () => {
+    try {
+      await logoutUser()
+    } finally {
+      navigate('/') // back to the public home page
+    }
   }
 
   return (

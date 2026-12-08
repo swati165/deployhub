@@ -49,7 +49,7 @@ function ProjectDetails() {
     setError('')
     try {
       const result = await apiRequest(`/projects/${projectId}/deployments`, { method: 'POST', body: '{}' })
-      navigate(`/deployments/${result.deployment.id}`)
+      navigate(`/app/deployments/${result.deployment.id}`)
     } catch (requestError) {
       setError(requestError.message)
       setDeploying(false)
@@ -61,7 +61,7 @@ function ProjectDetails() {
     return (
       <div className="text-center py-16">
         <p className="text-text-secondary">{error || 'Project not found.'}</p>
-        <Button variant="ghost" className="mt-4" onClick={() => navigate('/projects')}><ArrowLeft size={16} /> Back to Projects</Button>
+        <Button variant="ghost" className="mt-4" onClick={() => navigate('/app/projects')}><ArrowLeft size={16} /> Back to Projects</Button>
       </div>
     )
   }
@@ -70,7 +70,7 @@ function ProjectDetails() {
 
   return (
     <div className="space-y-6">
-      <button onClick={() => navigate('/projects')} className="flex items-center gap-1.5 text-text-secondary hover:text-text-primary text-sm">
+      <button onClick={() => navigate('/app/projects')} className="flex items-center gap-1.5 text-text-secondary hover:text-text-primary text-sm">
         <ArrowLeft size={16} /> Back to Projects
       </button>
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
