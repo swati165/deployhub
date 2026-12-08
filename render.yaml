@@ -11,9 +11,14 @@ services:
     runtime: node
     plan: free
     region: singapore
-    branch: swati165-deployhub-mvp
-    buildCommand: npm ci && npm run build
-    startCommand: npm run server
+    branch: main
+    # NODE_ENV=production also applies during the build, which makes npm skip
+    # devDependencies; Vite is one, so include them explicitly for the build.
+    buildCommand: npm ci --include=dev && npm run build
+    # Free instances have no pre-deploy step or shell, so apply pending
+    # migrations before the server starts. The runner only applies missing
+    # migrations and exits non-zero on failure, which keeps the API down.
+    startCommand: npm run migrate && npm run server
     healthCheckPath: /api/health
     envVars:
       - key: NODE_VERSION

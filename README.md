@@ -59,7 +59,7 @@ DeployHub is a React dashboard and Express API for connecting GitHub projects, t
 
 ## Deploying the DeployHub app to Render
 
-The repository includes a Render Blueprint at `render.yaml`. Push the selected branch to GitHub, then sign in to Render, choose **New → Blueprint**, connect `swati165/deployhub`, and select `swati165-deployhub-mvp`. Render will provision a Node web service and PostgreSQL database, build the Vite app, serve the frontend and API from one HTTPS origin, and generate `JWT_SECRET`. The migration runner is separate from API startup: before starting the updated API against an existing or fresh Render database, run `npm run migrate` once against that service's `DATABASE_URL`. The current Blueprint does not define that pre-deploy step; configure/run the migration as an explicit release operation before deploying the new API.
+The repository includes a Render Blueprint at `render.yaml`. Push the selected branch to GitHub, then sign in to Render, choose **New → Blueprint**, connect `swati165/deployhub`, and select `main`. Render will provision a Node web service and PostgreSQL database, build the Vite app, serve the frontend and API from one HTTPS origin, and generate `JWT_SECRET`. Free Render instances have no pre-deploy step or shell, so the Blueprint's start command runs `npm run migrate` before `npm run server`. The runner applies only pending migrations and exits non-zero on failure, so the API does not start against an outdated schema. The build uses `npm ci --include=dev` because `NODE_ENV=production` would otherwise skip Vite, which is a devDependency.
 
 The current Render Blueprint does not define a worker service. Until a separate worker is deployed and pointed at the same PostgreSQL database, API-created deployment jobs will remain queued; do not use deployment requests on that hosted instance expecting them to execute.
 
@@ -67,7 +67,7 @@ The Blueprint starts on Render's free plans and Singapore region, so no paid res
 
 ## Deploying to an Ubuntu VM
 
-The Compose stack includes Caddy as an HTTPS reverse proxy. Set `APP_DOMAIN` in the Compose `.env` file to a DNS hostname pointing to the VM, and allow inbound TCP ports 80 and 443 in the cloud firewall/security group. The API and PostgreSQL ports must remain private; the Compose configuration only binds them to loopback. Caddy automatically requests and renews the TLS certificate. Start the database, API, and proxy with `npm run app:up`.
+The Compose stack includes Caddy as an HTTPS reverse proxy. Set `APP_DOMAIN` in the Compose `.env` file to a DNS hostname pointing to the VM, and allow inbound TCP ports 80 and 443 in the cloud firewall/security group. The API and PostgreSQL ports must remain private; the Compose configuration only binds them to loopback. Caddy automatically requests and renews the TLS certificate. Start the database, API, and proxy with `npm run app:up`. Compose first runs a one-shot `migrate` service that applies pending database migrations; the API and worker start only after it completes successfully. If a migration stops for safety, check its output with `docker compose -f docker/compose.yaml logs migrate`.
 
 For a temporary demo hostname only, a service such as `sslip.io` can map a name derived from the VM's public IP. Prefer a domain you control for a persistent deployment.
 
