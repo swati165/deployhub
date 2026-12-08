@@ -11,7 +11,7 @@ services:
     runtime: node
     plan: free
     region: singapore
-    branch: swati165-deployhub-mvp
+    branch: main
     buildCommand: npm ci && npm run build
     startCommand: npm run server
     healthCheckPath: /api/health

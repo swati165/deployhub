@@ -16,6 +16,23 @@ services:
       timeout: 3s
       retries: 10
 
+  # One-shot release step: applies pending database migrations, then exits.
+  # The API and worker start only after it finishes successfully, so a fresh
+  # server gets its tables automatically. API startup itself still never
+  # changes the schema; if a migration stops for safety, the API stays down.
+  migrate:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.api
+    command: ["node", "database/migrate.js"]
+    environment:
+      DATABASE_URL: "postgresql://${DEPLOYHUB_DB_USER:-deployhub}:${DEPLOYHUB_DB_PASSWORD:-local_dev_only}@db:5432/${DEPLOYHUB_DB_NAME:-deployhub}"
+      DATABASE_SSL: "false"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
   api:
     build:
       context: ..
@@ -31,6 +48,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     restart: unless-stopped
     healthcheck:
       test:
@@ -71,6 +90,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     restart: unless-stopped
 
   caddy:
