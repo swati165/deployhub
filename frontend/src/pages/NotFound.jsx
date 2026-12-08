@@ -9,7 +9,7 @@ function NotFound() {
   return (
     <div className="min-h-screen bg-bg-primary flex items-center justify-center px-4">
       <div className="text-center max-w-md">
-        <img src="/logo.png" alt="" className="mx-auto mb-5 w-16 h-16 rounded-2xl shadow-lg shadow-indigo-900/25" />
+        <img src="/logo.png" alt="" className="mx-auto mb-5 w-16 h-16 rounded-2xl shadow-lg shadow-pink-900/25" />
         <p className="text-sm font-semibold text-brand-primary">404</p>
         <h1 className="mt-2 text-2xl font-bold">Page not found</h1>
         <p className="mt-2 text-text-secondary">

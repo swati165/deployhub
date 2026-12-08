@@ -70,7 +70,7 @@ function Signup() {
       >
         <div className="flex flex-col items-center mb-8">
           <Link to="/" aria-label="DeployHub home" className="mb-3">
-            <img src="/logo.png" alt="" className="w-16 h-16 rounded-2xl shadow-lg shadow-indigo-900/25" />
+            <img src="/logo.png" alt="" className="w-16 h-16 rounded-2xl shadow-lg shadow-pink-900/25" />
           </Link>
           <h1 className="text-xl font-bold">Create your account</h1>
           <p className="text-text-secondary text-sm mt-1">Get started with your DeployHub workspace</p>

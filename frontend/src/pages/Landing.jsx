@@ -34,7 +34,7 @@ function Landing() {
 
       <header className="relative z-10 mx-auto flex max-w-7xl items-center justify-between px-6 py-6 lg:px-10">
         <Link to="/" className="flex items-center gap-3" aria-label="DeployHub home">
-          <img src="/logo.png" alt="" className="h-10 w-10 rounded-xl shadow-lg shadow-indigo-900/25" />
+          <img src="/logo.png" alt="" className="h-10 w-10 rounded-xl shadow-lg shadow-pink-900/25" />
           <span className="text-lg font-bold tracking-tight">DeployHub</span>
         </Link>
         <nav className="flex items-center gap-3">
