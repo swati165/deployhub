@@ -4,6 +4,7 @@ import path from 'node:path'
 const DOCKER_ID_PATTERN = /^[0-9a-f]{12,64}$/i
 const RUNTIME_PATH = '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'
 const MAX_APPLICATION_IMAGE_ARCHIVE_BYTES = 512 * 1024 * 1024
+const MAX_SOURCE_ARCHIVE_BYTES = 256 * 1024 * 1024
 
 export class DockerCliRuntime {
   #command
@@ -53,8 +54,31 @@ export class DockerCliRuntime {
 
   async copySource(containerId, sourceDirectory, policy) {
     validateContainerId(containerId)
-    const result = await this.#run(['cp', sourceDirectory, `${containerId}:/workspace/.git`], policy)
-    if (result.code !== 0) throw new Error('Source could not be copied into the isolated workspace.')
+    if (typeof sourceDirectory !== 'string' || !path.isAbsolute(sourceDirectory)) {
+      throw new Error('Source could not be copied into the isolated workspace.')
+    }
+    // `docker cp` is refused for read-only containers (Docker 29+), so stream a tar
+    // archive through `docker exec -i` into the writable /workspace tmpfs instead.
+    const options = {
+      timeoutMs: Math.min(policy?.timeoutMs ?? 5000, 60_000),
+      maxOutputBytes: MAX_SOURCE_ARCHIVE_BYTES,
+    }
+    const archive = await this.#commandRunner('tar', ['-C', sourceDirectory, '-cf', '-', '.'], {
+      ...options,
+      binaryOutput: true,
+    })
+    if (archive.code !== 0 || !Buffer.isBuffer(archive.stdout)) {
+      throw new Error('Source could not be copied into the isolated workspace.')
+    }
+    const extracted = await this.#commandRunner(this.#command, [
+      'exec', '--interactive', containerId,
+      'sh', '-c', 'mkdir -p /workspace/.git && tar -x -C /workspace/.git -f -',
+    ], {
+      timeoutMs: options.timeoutMs,
+      maxOutputBytes: Math.min(policy?.logBytes ?? 16_384, 64 * 1024),
+      input: archive.stdout,
+    })
+    if (extracted.code !== 0) throw new Error('Source could not be copied into the isolated workspace.')
     return true
   }
 
