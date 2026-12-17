@@ -433,7 +433,8 @@ export class IsolatedVmSupervisor {
       this.#assertNotCancelled(record)
       await this.#assertCurrentLease(record)
       this.#progress(record, 'CREATING_IMAGE', 'Creating a local OCI image with the trusted static server.')
-      await this.#runtime.stop(record.containerId, policy)
+      // The build output lives on the sandbox's tmpfs and is exported with `docker exec`,
+      // so the container must still be running until the image context has been exported.
       remaining = remainingTime(deadline)
       const imageTag = `deployhub-app:${createHash('sha256').update(record.executionId).digest('hex').slice(0, 24)}`
       record.applicationImage = await this.#applicationBuilder.createImage({
@@ -449,6 +450,7 @@ export class IsolatedVmSupervisor {
         timeoutMs: remaining,
         signal: record.controller.signal,
       })
+      await this.#runtime.stop(record.containerId, policy)
       await this.#assertCurrentLease(record)
       record.state = 'COMPLETED'
       record.completedAt = this.#timestamp()
