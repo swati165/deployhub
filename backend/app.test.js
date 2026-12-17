@@ -5,7 +5,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import jwt from 'jsonwebtoken'
-import { createApp } from './app.js'
+import { createApp, parseAllowedEmails } from './app.js'
 
 test('registration hashes passwords, login issues a session, and /me verifies it', async (context) => {
   const users = new Map()
@@ -254,4 +254,53 @@ test('settings persist profile and notifications and API keys authenticate witho
     headers: { authorization: `Bearer ${apiKey.key}` },
   })
   assert.equal(revokedKeyProfile.status, 401)
+})
+
+test('parseAllowedEmails treats an empty value as no restriction and normalises case', () => {
+  assert.equal(parseAllowedEmails(undefined), null)
+  assert.equal(parseAllowedEmails(' , '), null)
+  assert.deepEqual([...parseAllowedEmails(' A@Example.com, b@example.com ')], ['a@example.com', 'b@example.com'])
+})
+
+test('allowed-emails list blocks other sign-ups and deployments', async (context) => {
+  const users = new Map()
+  const pool = {
+    async query(statement, values) {
+      const sql = statement.replace(/\s+/g, ' ').trim().toLowerCase()
+      if (sql.startsWith('insert into users')) {
+        const user = { id: randomUUID(), email: values[0], password_hash: values[1] }
+        users.set(user.email, user)
+        return { rows: [{ id: user.id, email: user.email }] }
+      }
+      if (sql.startsWith('select id, email from users') || sql.startsWith('select email from users')) {
+        const user = [...users.values()].find((row) => row.id === values[0])
+        return { rows: user ? [{ id: user.id, email: user.email }] : [] }
+      }
+      throw new Error(`Unexpected test query: ${sql}`)
+    },
+  }
+  const secret = 'test-secret-with-more-than-32-bytes'
+  const open = createApp({ pool, tokenSecret: secret, deployAllowedEmails: null }).listen(0, '127.0.0.1')
+  const limited = createApp({ pool, tokenSecret: secret, deployAllowedEmails: parseAllowedEmails('owner@example.com') }).listen(0, '127.0.0.1')
+  await Promise.all([open, limited].map((server) => new Promise((resolve) => server.once('listening', resolve))))
+  context.after(() => Promise.all([open, limited].map((server) => new Promise((resolve) => server.close(resolve)))))
+  const openUrl = `http://127.0.0.1:${open.address().port}/api`
+  const limitedUrl = `http://127.0.0.1:${limited.address().port}/api`
+  const post = (url, body, headers = {}) => fetch(url, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', ...headers },
+    body: JSON.stringify(body),
+  })
+
+  const stranger = await post(`${limitedUrl}/auth/register`, { email: 'stranger@example.com', password: 'a-long-password-123' })
+  assert.equal(stranger.status, 403)
+  assert.equal(users.size, 0)
+
+  const owner = await post(`${limitedUrl}/auth/register`, { email: 'Owner@example.com', password: 'a-long-password-123' })
+  assert.equal(owner.status, 201)
+
+  const earlier = await post(`${openUrl}/auth/register`, { email: 'earlier@example.com', password: 'a-long-password-123' })
+  const { token } = await earlier.json()
+  const blocked = await post(`${limitedUrl}/projects/${randomUUID()}/deployments`, {}, { authorization: `Bearer ${token}` })
+  assert.equal(blocked.status, 403)
 })

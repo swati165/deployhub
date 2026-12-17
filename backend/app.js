@@ -119,10 +119,18 @@ function apiKeyFields(row) {
   }
 }
 
+// Optional access control: a comma-separated list of emails. When set, only those
+// emails may register or start deployments. Empty or unset means no restriction.
+export function parseAllowedEmails(value) {
+  const list = String(value || '').split(',').map((item) => item.trim().toLowerCase()).filter(Boolean)
+  return list.length > 0 ? new Set(list) : null
+}
+
 export function createApp({
   pool,
   tokenSecret,
   frontendOrigin = 'http://localhost:5173',
+  deployAllowedEmails = parseAllowedEmails(process.env.DEPLOY_ALLOWED_EMAILS),
   clientDirectory = process.env.NODE_ENV === 'production'
     ? fileURLToPath(new URL('../dist/', import.meta.url))
     : null,
@@ -152,6 +160,9 @@ export function createApp({
     const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : ''
     const password = typeof req.body.password === 'string' ? req.body.password : ''
     if (!emailPattern.test(email) || email.length > 254) throw new ValidationError('Enter a valid email address.')
+    if (deployAllowedEmails && !deployAllowedEmails.has(email)) {
+      return res.status(403).json({ error: 'Sign-ups are limited to approved accounts on this DeployHub instance.' })
+    }
     if (Buffer.byteLength(password, 'utf8') < 12 || Buffer.byteLength(password, 'utf8') > 72) {
       throw new ValidationError('Password must be between 12 and 72 bytes.')
     }
@@ -377,6 +388,12 @@ export function createApp({
   }))
 
   app.post('/api/projects/:id/deployments', auth, asyncRoute(async (req, res) => {
+    if (deployAllowedEmails) {
+      const owner = await pool.query('SELECT email FROM users WHERE id = $1', [req.auth.sub])
+      if (!owner.rows[0] || !deployAllowedEmails.has(String(owner.rows[0].email).toLowerCase())) {
+        return res.status(403).json({ error: 'Deployments are limited to approved accounts on this DeployHub instance.' })
+      }
+    }
     const branch = req.body.branch === undefined ? null : validateBranch(req.body.branch)
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(req.params.id)) {
       return res.status(404).json({ error: 'Project not found.' })
