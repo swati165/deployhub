@@ -1,0 +1,35 @@
+# Opt-in override for a trusted dev/demo machine that runs the kind cluster from k8s/bootstrap-kind.sh.
+# Use together with compose.yaml and compose.worker-docker.yaml:
+#   docker compose --env-file .env -f docker/compose.yaml -f docker/compose.worker-docker.yaml \
+#     -f docker/compose.worker-kubernetes.yaml up --build -d worker registry-forward
+# Required: DEPLOYHUB_WORKER_KUBECONFIG (path to the file written by k8s/bootstrap-kind.sh).
+services:
+  worker:
+    build:
+      args:
+        INSTALL_KIND_TOOLS: "true"
+    environment:
+      KUBECONFIG: /run/kube/config
+    volumes:
+      - type: bind
+        source: ${DEPLOYHUB_WORKER_KUBECONFIG:?Set DEPLOYHUB_WORKER_KUBECONFIG to the kubeconfig from k8s/bootstrap-kind.sh}
+        target: /run/kube/config
+        read_only: true
+    networks:
+      - default
+      - kind
+  # Shares the worker's network namespace so 127.0.0.1:5001 inside the worker reaches the kind registry.
+  registry-forward:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.api
+      args:
+        INSTALL_KIND_TOOLS: "true"
+    command: ["socat", "TCP-LISTEN:5001,fork,reuseaddr", "TCP:kind-registry:5000"]
+    network_mode: "service:worker"
+    depends_on:
+      - worker
+    restart: unless-stopped
+networks:
+  kind:
+    external: true

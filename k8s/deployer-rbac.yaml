@@ -1,0 +1,52 @@
+# Least-privilege identity for the DeployHub worker: it can manage Deployments, Services and
+# Ingresses in the dh-apps namespace only. It has no access to Secrets, other namespaces or
+# cluster-scoped resources.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: dh-apps
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: dh-deployer
+  namespace: dh-apps
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: dh-deployer
+  namespace: dh-apps
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  - apiGroups: ["apps"]
+    resources: ["replicasets"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: [""]
+    resources: ["services"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["ingresses"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: dh-deployer
+  namespace: dh-apps
+subjects:
+  - kind: ServiceAccount
+    name: dh-deployer
+    namespace: dh-apps
+roleRef:
+  kind: Role
+  name: dh-deployer
+  apiGroup: rbac.authorization.k8s.io

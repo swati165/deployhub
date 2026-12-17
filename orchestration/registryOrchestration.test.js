@@ -219,3 +219,52 @@ test('registry failures keep a structured code and credentials out of logs', asy
     })
   }
 })
+
+test('a configured Kubernetes deployer moves the deployment through DEPLOYING to RUNNING with a live URL', async () => {
+  const harness = createHarness()
+  const seen = []
+  const kubernetesDeployer = {
+    async deploy(request, { onStage }) {
+      seen.push(request)
+      for (const stage of ['APPLYING_KUBERNETES_DEPLOYMENT', 'CREATING_SERVICE', 'CREATING_INGRESS', 'VERIFYING_ROLLOUT', 'GENERATING_LIVE_URL']) {
+        await onStage(stage, `Doing ${stage}.`)
+      }
+      return { liveUrl: 'https://app-000000000001.example.test', host: 'app-000000000001.example.test', name: 'app-000000000001' }
+    },
+  }
+  const outcome = await runEnabled({
+    ...harness,
+    dependencies: { ...harness.dependencies, kubernetesDeployer },
+  })
+  assert.equal(outcome.outcome, 'completed')
+  assert.equal(harness.deployment.status, 'RUNNING')
+  assert.equal(seen.length, 1)
+  assert.equal(seen[0].deploymentId, deploymentId)
+  assert.match(seen[0].digest, /^sha256:[a-f0-9]{64}$/)
+  const stages = harness.calls.filter(([type]) => type === 'transition').map(([, status, stage]) => `${status}/${stage}`)
+  assert.deepEqual(stages.slice(-6), [
+    'DEPLOYING/APPLYING_KUBERNETES_DEPLOYMENT',
+    'DEPLOYING/CREATING_SERVICE',
+    'DEPLOYING/CREATING_INGRESS',
+    'DEPLOYING/VERIFYING_ROLLOUT',
+    'DEPLOYING/GENERATING_LIVE_URL',
+    'RUNNING/RUNNING',
+  ])
+})
+
+test('a failing Kubernetes deployer fails the deployment with a safe message and no live URL', async () => {
+  const harness = createHarness()
+  const kubernetesDeployer = {
+    async deploy() {
+      throw new Error('secret cluster detail that must not be shown')
+    },
+  }
+  const outcome = await runEnabled({
+    ...harness,
+    dependencies: { ...harness.dependencies, kubernetesDeployer },
+  })
+  assert.equal(outcome.outcome, 'failed')
+  assert.equal(harness.deployment.status, 'FAILED')
+  assert.equal(outcome.error.message, 'Kubernetes deployment failed.')
+  assert.doesNotMatch(outcome.error.message, /secret/)
+})

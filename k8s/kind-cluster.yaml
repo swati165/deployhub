@@ -1,0 +1,20 @@
+# Local kind cluster used for DeployHub live deployments (Phase 4E, trusted dev/demo machine only).
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+containerdConfigPatches:
+  - |-
+    [plugins."io.containerd.grpc.v1.cri".registry]
+      config_path = "/etc/containerd/certs.d"
+nodes:
+  - role: control-plane
+    kubeadmConfigPatches:
+      - |
+        kind: InitConfiguration
+        nodeRegistration:
+          kubeletExtraArgs:
+            node-labels: "ingress-ready=true"
+    extraPortMappings:
+      # ingress-nginx is published on loopback only; a tunnel (cloudflared) forwards to it.
+      - containerPort: 80
+        hostPort: 8080
+        listenAddress: "127.0.0.1"
