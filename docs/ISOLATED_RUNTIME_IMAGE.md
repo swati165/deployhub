@@ -17,10 +17,10 @@ The Dockerfile pins the official Node image's **linux/amd64 manifest**:
 - Base digest: `sha256:2c752226d477b4a886378baa95b9af252be59301b725fdb0b7e15208131505a8`
 - Official Node image source: `https://github.com/nodejs/docker-node`
 - Node.js major: 22
-- Git package: Alpine `git=2.54.0-r0`
+- Git package: Alpine `git=2.54.1-r0`
 - Git runtime dependency packages are also version-pinned in the Dockerfile.
 - Verified versions for this build: Node.js `v22.23.3`, npm `10.9.9`,
-  Git `2.54.0`
+  Git `2.54.1`
 
 The digest was obtained from Docker's manifest metadata for the official
 `node:22-alpine` image, selecting the `linux/amd64` manifest (the build
