@@ -122,3 +122,25 @@ test('rejects invalid references, digests, and export timeouts', async (t) => {
   }
   assert.equal(calls.length, 0)
 })
+
+test('copies source through tar and docker exec instead of docker cp (read-only containers)', async () => {
+  const { runtime, calls } = createRuntime({ archive: Buffer.from('tar bytes') })
+  const source = path.resolve('source-dir')
+  await runtime.copySource('a'.repeat(64), source, { timeoutMs: 5000, logBytes: 4096 })
+
+  assert.equal(calls[0].command, 'tar')
+  assert.deepEqual(calls[0].args, ['-C', source, '-cf', '-', '.'])
+  assert.equal(calls[0].options.binaryOutput, true)
+  assert.equal(calls[1].command, 'docker')
+  assert.deepEqual(calls[1].args.slice(0, 3), ['exec', '--interactive', 'a'.repeat(64)])
+  assert.ok(!calls.some(({ args }) => args.includes('cp')))
+  assert.deepEqual(calls[1].options.input, Buffer.from('tar bytes'))
+})
+
+test('rejects relative source directories when copying source', async () => {
+  const { runtime } = createRuntime()
+  await assert.rejects(
+    runtime.copySource('a'.repeat(64), 'relative/dir', { timeoutMs: 5000 }),
+    /Source could not be copied/,
+  )
+})
