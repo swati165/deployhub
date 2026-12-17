@@ -218,6 +218,21 @@ test('successful isolated runtime checks out and verifies only the persisted imm
   assert.equal(calls.filter(([method]) => method === 'remove').length, 0)
 })
 
+test('keeps the sandbox running until the application image has been exported', async () => {
+  const { supervisor, calls, applicationBuilder } = createSupervisor()
+  const order = []
+  const originalCreateImage = applicationBuilder.createImage.bind(applicationBuilder)
+  applicationBuilder.createImage = async (options) => {
+    order.push('createImage', calls.filter(([method]) => method === 'stop').length)
+    return originalCreateImage(options)
+  }
+  const execution = await provisionAndStart(supervisor)
+  const snapshot = await supervisor.monitor(execution, correlation())
+  assert.equal(snapshot.state, 'COMPLETED')
+  assert.deepEqual(order, ['createImage', 0])
+  assert.equal(calls.filter(([method]) => method === 'stop').length, 1)
+})
+
 test('build failure, timeout, cancellation, SHA mismatch, and output excess stop the runtime', async (t) => {
   const scenarios = [
     ['build failure', { behavior: { buildExitCode: 1 } }, /build failed/i],
