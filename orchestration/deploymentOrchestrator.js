@@ -26,6 +26,7 @@ import {
 } from './executors/RegistryProvider.js'
 import { DockerRegistryProvider, registryConfigFromEnvironment } from './executors/DockerRegistryProvider.js'
 import { DockerRegistryArtifactProvider } from './executors/DockerRegistryArtifactProvider.js'
+import { KubernetesDeployError, createConfiguredKubernetesDeployer } from './executors/KubernetesDeployer.js'
 
 const RESOURCE_POLICY = Object.freeze({
   cpuMilli: 1000,
@@ -65,6 +66,7 @@ export async function runDeployment(pool, job, {
   registryProvider,
   sourceResolver,
   executionStore,
+  kubernetesDeployer,
   signal,
 } = {}) {
   const result = await pool.query(
@@ -313,6 +315,17 @@ export async function runDeployment(pool, job, {
         error: new DeploymentExecutionError(failure.message, { failureCode: failure.code }),
       }
     }
+    let deployer
+    try {
+      deployer = kubernetesDeployer === undefined ? createConfiguredKubernetesDeployer() : kubernetesDeployer
+    } catch {
+      const message = 'Kubernetes deployment is enabled but misconfigured; no live deployment was created.'
+      await failCurrentDeployment(pool, { id: deployment.id, message, lease })
+      return { outcome: 'failed', error: new DeploymentExecutionError(message) }
+    }
+    if (deployer) {
+      return deployToKubernetes(pool, deployment.id, deployer, registryResult, { lease, signal })
+    }
     const message = `Image ${registryResult.image} was published by immutable digest; Kubernetes deployment remains disabled, so no live deployment was created.`
     await failCurrentDeployment(pool, { id: deployment.id, message, lease })
     return { outcome: 'failed', error: new DeploymentExecutionError(message) }
@@ -323,6 +336,52 @@ export async function runDeployment(pool, job, {
     : 'Fake execution provider completed its synthetic build; image creation, registry publishing, and Kubernetes deployment remain disabled.'
   await failCurrentDeployment(pool, { id: deployment.id, message, lease })
   return { outcome: 'failed', error: new DeploymentExecutionError(message) }
+}
+
+async function deployToKubernetes(pool, deploymentId, deployer, registryResult, { lease, signal }) {
+  const current = (await pool.query('SELECT status, stage FROM deployments WHERE id = $1', [deploymentId])).rows[0]
+  if (!current) throw new DeploymentExecutionError('Deployment record was not found.')
+  const position = { status: current.status, stage: current.stage }
+  const moveTo = async (toStatus, toStage, message, liveUrl = null) => {
+    await transitionDeployment(pool, {
+      id: deploymentId,
+      fromStatus: position.status,
+      fromStage: position.stage,
+      toStatus,
+      toStage,
+      message,
+      liveUrl,
+      lease,
+    })
+    position.status = toStatus
+    position.stage = toStage
+  }
+  try {
+    const deployed = await deployer.deploy({
+      deploymentId,
+      registry: registryResult.registry,
+      repository: registryResult.repository,
+      digest: registryResult.registryDigest,
+    }, {
+      signal,
+      onStage: async (stage, message) => {
+        await moveTo('DEPLOYING', stage, message)
+      },
+    })
+    await moveTo('RUNNING', 'RUNNING', `Deployment is running at ${deployed.liveUrl}.`, deployed.liveUrl)
+    return { outcome: 'completed' }
+  } catch (error) {
+    const safeMessage = error instanceof KubernetesDeployError
+      ? error.message
+      : 'Kubernetes deployment failed.'
+    await failCurrentDeployment(pool, { id: deploymentId, message: safeMessage, lease })
+    return {
+      outcome: 'failed',
+      error: new DeploymentExecutionError(safeMessage, {
+        failureCode: error instanceof KubernetesDeployError ? error.code : 'KUBERNETES_DEPLOY_FAILED',
+      }),
+    }
+  }
 }
 
 function createConfiguredExecutionProvider(pool) {
