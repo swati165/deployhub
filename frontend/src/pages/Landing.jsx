@@ -87,17 +87,20 @@ function Landing() {
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-4">
               <Link
-                to={signedIn ? '/app' : '/signup'}
+                to={signedIn ? '/app' : '/login'}
                 className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-brand-primary to-brand-secondary px-6 py-3.5 text-sm font-semibold text-white shadow-xl shadow-brand-primary/25 transition hover:-translate-y-0.5 hover:shadow-brand-primary/40"
               >
-                {signedIn ? 'Open your dashboard' : 'Create your account'} <ArrowRight size={17} />
+                {signedIn ? 'Open your dashboard' : 'Sign in to DeployHub'} <ArrowRight size={17} />
               </Link>
               {!signedIn && (
-                <Link to="/login" className="rounded-xl px-5 py-3.5 text-sm font-medium text-text-secondary transition hover:text-text-primary">
-                  I already have an account
-                </Link>
+                <a href="#features" className="rounded-xl px-5 py-3.5 text-sm font-medium text-text-secondary transition hover:text-text-primary">
+                  See what it does
+                </a>
               )}
             </div>
+            {!signedIn && (
+              <p className="mt-4 text-xs text-text-tertiary">Sign-up is invite only for this demo.</p>
+            )}
             <div className="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-xs text-text-tertiary">
               <span className="inline-flex items-center gap-2"><CheckCircle2 size={15} className="text-status-success" /> Project overview</span>
               <span className="inline-flex items-center gap-2"><CheckCircle2 size={15} className="text-status-success" /> Deployment history</span>
@@ -195,7 +198,7 @@ function Landing() {
             <div className="mt-12 flex flex-col items-start justify-between gap-5 rounded-2xl border border-brand-primary/20 bg-gradient-to-r from-brand-primary/10 via-bg-secondary to-brand-secondary/10 p-7 sm:flex-row sm:items-center sm:p-9">
               <div>
                 <h3 className="text-xl font-semibold">Ready to see your workspace?</h3>
-                <p className="mt-1.5 text-sm text-text-secondary">Create an account or sign in to your DeployHub workspace.</p>
+                <p className="mt-1.5 text-sm text-text-secondary">Sign in to your DeployHub workspace. Sign-up is invite only for this demo.</p>
               </div>
               <div className="flex shrink-0 gap-3">
                 {signedIn ? (

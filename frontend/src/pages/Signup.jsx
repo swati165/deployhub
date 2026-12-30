@@ -76,6 +76,10 @@ function Signup() {
           <p className="text-text-secondary text-sm mt-1">Get started with your DeployHub workspace</p>
         </div>
 
+        <p className="rounded-lg border border-brand-primary/25 bg-brand-primary/10 px-4 py-2.5 mb-4 text-xs leading-5 text-text-secondary">
+          Sign-up is invite only for this demo. Only approved email addresses can create an account.
+        </p>
+
         {error && (
           <div role="alert" className="bg-status-failed/10 border border-status-failed/30 text-status-failed text-sm rounded-lg px-4 py-2.5 mb-4">
             {error}
