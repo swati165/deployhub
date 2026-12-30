@@ -213,10 +213,10 @@ export function createApp({
       // At most one email every two minutes for each account.
       const stored = await pool.query(
         `INSERT INTO password_reset_tokens (token_hash, user_id, expires_at)
-         SELECT $1, $2, NOW() + INTERVAL '30 minutes'
+         SELECT $1, $2::uuid, NOW() + INTERVAL '30 minutes'
          WHERE NOT EXISTS (
            SELECT 1 FROM password_reset_tokens
-           WHERE user_id = $2 AND created_at > NOW() - INTERVAL '2 minutes'
+           WHERE user_id = $2::uuid AND created_at > NOW() - INTERVAL '2 minutes'
          )
          RETURNING token_hash`,
         [createHash('sha256').update(token).digest('hex'), user.rows[0].id],
