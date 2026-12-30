@@ -304,3 +304,63 @@ test('allowed-emails list blocks other sign-ups and deployments', async (context
   const blocked = await post(`${limitedUrl}/projects/${randomUUID()}/deployments`, {}, { authorization: `Bearer ${token}` })
   assert.equal(blocked.status, 403)
 })
+
+test('password reset sends one link, changes the password once and hides unknown emails', async (context) => {
+  const userId = randomUUID()
+  const tokens = new Map()
+  const sent = []
+  let passwordHash = 'old-hash'
+  const pool = {
+    async query(statement, values) {
+      const sql = statement.replace(/\s+/g, ' ').trim().toLowerCase()
+      if (sql.startsWith('select id from users')) return { rows: values[0] === 'known@example.com' ? [{ id: userId }] : [] }
+      if (sql.startsWith('insert into password_reset_tokens')) {
+        tokens.set(values[0], values[1])
+        return { rows: [{ token_hash: values[0] }] }
+      }
+      if (sql.startsWith('with used as')) {
+        if (!tokens.delete(values[0])) return { rows: [] }
+        passwordHash = values[1]
+        return { rows: [{ id: userId }] }
+      }
+      if (sql.startsWith('delete from password_reset_tokens')) return { rows: [] }
+      throw new Error(`Unexpected test query: ${sql}`)
+    },
+  }
+  const mailer = { async sendPasswordReset(email, token) { sent.push({ email, token }) } }
+  const server = createApp({ pool, mailer, tokenSecret: 'test-secret-with-more-than-32-bytes' }).listen(0, '127.0.0.1')
+  await new Promise((resolve) => server.once('listening', resolve))
+  context.after(() => new Promise((resolve) => server.close(resolve)))
+  const post = (path, body) => fetch(`http://127.0.0.1:${server.address().port}/api/auth/${path}`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+
+  const unknown = await post('forgot-password', { email: 'nobody@example.com' })
+  const known = await post('forgot-password', { email: 'Known@example.com' })
+  assert.equal(unknown.status, 200)
+  assert.equal(known.status, 200)
+  assert.deepEqual(await unknown.json(), await known.json())
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  assert.equal(sent.length, 1)
+  assert.equal(sent[0].email, 'known@example.com')
+  assert.ok(!tokens.has(sent[0].token), 'only a hash of the token is stored')
+
+  assert.equal((await post('reset-password', { token: sent[0].token, password: 'short' })).status, 400)
+  assert.equal((await post('reset-password', { token: sent[0].token, password: 'a-new-password-123' })).status, 204)
+  assert.notEqual(passwordHash, 'old-hash')
+  assert.equal((await post('reset-password', { token: sent[0].token, password: 'another-password-123' })).status, 400)
+})
+
+test('password reset stays off until email is configured', async (context) => {
+  const server = createApp({ pool: {}, mailer: null, tokenSecret: 'test-secret-with-more-than-32-bytes' }).listen(0, '127.0.0.1')
+  await new Promise((resolve) => server.once('listening', resolve))
+  context.after(() => new Promise((resolve) => server.close(resolve)))
+  const response = await fetch(`http://127.0.0.1:${server.address().port}/api/auth/forgot-password`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ email: 'known@example.com' }),
+  })
+  assert.equal(response.status, 503)
+})

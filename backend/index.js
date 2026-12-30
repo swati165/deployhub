@@ -9,7 +9,7 @@ if (!tokenSecret || Buffer.byteLength(tokenSecret, 'utf8') < 32) {
   throw new Error('JWT_SECRET must be at least 32 bytes. Generate one with: node -e "console.log(require(\'node:crypto\').randomBytes(32).toString(\'hex\'))"')
 }
 
-await assertSchemaVersion(pool, '0006')
+await assertSchemaVersion(pool, '0008')
 const app = createApp({
   pool,
   tokenSecret,

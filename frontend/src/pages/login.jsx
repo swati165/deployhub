@@ -117,6 +117,10 @@ function Login() {
             </div>
           </div>
 
+          <p className="text-right text-xs">
+            <Link to="/forgot-password" className="text-brand-primary hover:underline">Forgot password?</Link>
+          </p>
+
           <Button
             type="submit"
             variant="primary"

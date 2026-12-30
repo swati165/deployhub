@@ -91,8 +91,8 @@ test('migration infrastructure works with disposable PostgreSQL databases', { sk
   await t.test('fresh database applies the complete migration sequence with zero deployment rows', async () => {
     await withDatabase(async ({ pool }) => {
       const result = await runMigrations(pool)
-      assert.deepEqual(result.applied.map(({ version }) => version), ['0001', '0002', '0003', '0004', '0005', '0006', '0007'])
-      await assertSchemaVersion(pool, '0007')
+      assert.deepEqual(result.applied.map(({ version }) => version), ['0001', '0002', '0003', '0004', '0005', '0006', '0007', '0008'])
+      await assertSchemaVersion(pool, '0008')
       const jobTable = await pool.query(`SELECT to_regclass('public.deployment_jobs') IS NOT NULL AS exists`)
       assert.equal(jobTable.rows[0].exists, true)
       const appliedHistory = await pool.query(
@@ -182,7 +182,7 @@ test('migration infrastructure works with disposable PostgreSQL databases', { sk
         (error) => error.code === '23505',
       )
       const history = await pool.query('SELECT version FROM schema_migrations ORDER BY version')
-      assert.equal(history.rows.at(-1).version, '0007')
+      assert.equal(history.rows.at(-1).version, '0008')
     })
   })
 
@@ -190,8 +190,8 @@ test('migration infrastructure works with disposable PostgreSQL databases', { sk
     await withDatabase(async ({ pool }) => {
       await pool.query(await readFile(baselinePath, 'utf8'))
       const result = await runMigrations(pool)
-      assert.deepEqual(result.applied.map(({ version }) => version), ['0002', '0003', '0004', '0005', '0006', '0007'])
-      await assertSchemaVersion(pool, '0007')
+      assert.deepEqual(result.applied.map(({ version }) => version), ['0002', '0003', '0004', '0005', '0006', '0007', '0008'])
+      await assertSchemaVersion(pool, '0008')
       const count = await pool.query('SELECT COUNT(*)::int AS count FROM deployments')
       assert.equal(count.rows[0].count, 0)
     })
@@ -258,8 +258,8 @@ test('migration infrastructure works with disposable PostgreSQL databases', { sk
       }
 
       const applied = await runMigrations(pool)
-      assert.deepEqual(applied.applied.map(({ version }) => version), ['0002', '0003', '0004', '0005', '0006', '0007'])
-      await assertSchemaVersion(pool, '0007')
+      assert.deepEqual(applied.applied.map(({ version }) => version), ['0002', '0003', '0004', '0005', '0006', '0007', '0008'])
+      await assertSchemaVersion(pool, '0008')
       const result = await pool.query(
         `SELECT id, status, stage, branch, stack, image, live_url, error, created_at, updated_at
          FROM deployments ORDER BY created_at, id`,
@@ -304,7 +304,7 @@ test('migration infrastructure works with disposable PostgreSQL databases', { sk
       }
 
       const history = await pool.query('SELECT version, checksum FROM schema_migrations ORDER BY version')
-      assert.deepEqual(history.rows.map(({ version }) => version), ['0001', '0002', '0003', '0004', '0005', '0006', '0007'])
+      assert.deepEqual(history.rows.map(({ version }) => version), ['0001', '0002', '0003', '0004', '0005', '0006', '0007', '0008'])
       assert.ok(history.rows.every(({ checksum }) => /^[a-f0-9]{64}$/.test(checksum)))
       assert.deepEqual((await runMigrations(pool)).applied, [], 'runner reruns must not reapply any migration')
 
