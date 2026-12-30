@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { User, Check, Copy, Trash2, Plus, AlertTriangle, Loader2 } from 'lucide-react'
+import { User, Check, Copy, Trash2, Plus, Loader2 } from 'lucide-react'
 import Card from '../components/Card'
 import Button from '../components/Button'
 import Tabs from '../components/Tabs'
@@ -10,7 +10,6 @@ const tabs = [
   { key: 'profile', label: 'Profile' },
   { key: 'notifications', label: 'Notifications' },
   { key: 'apikeys', label: 'API Keys' },
-  { key: 'danger', label: 'Danger Zone' },
 ]
 
 const inputClass =
@@ -38,7 +37,6 @@ function Settings() {
             {activeTab === 'profile' && <ProfileTab />}
             {activeTab === 'notifications' && <NotificationsTab />}
             {activeTab === 'apikeys' && <ApiKeysTab />}
-            {activeTab === 'danger' && <DangerZoneTab />}
           </>
         )}
       </Tabs>
@@ -285,38 +283,6 @@ function ApiKeysTab() {
             </button>
           </div>
         ))}
-      </div>
-    </Card>
-  )
-}
-
-/* ============================================
-   DANGER ZONE TAB — these actions have no API yet
-   ============================================ */
-function DangerZoneTab() {
-  return (
-    <Card className="max-w-xl border-status-failed/30">
-      <div className="flex items-center gap-2 mb-4">
-        <AlertTriangle size={18} className="text-status-failed" />
-        <h3 className="font-semibold text-status-failed">Danger Zone</h3>
-      </div>
-
-      <div className="space-y-4">
-        <div className="flex items-center justify-between py-3 border-b border-border-subtle">
-          <div>
-            <p className="text-sm font-medium">Export Account Data</p>
-            <p className="text-text-tertiary text-xs mt-0.5">Download all your projects and deployment history</p>
-          </div>
-          <Button variant="secondary" size="sm" disabled title="Not available yet">Coming soon</Button>
-        </div>
-
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-sm font-medium">Delete Account</p>
-            <p className="text-text-tertiary text-xs mt-0.5">Permanently delete your account and all associated data</p>
-          </div>
-          <Button variant="danger" size="sm" disabled title="Not available yet">Coming soon</Button>
-        </div>
       </div>
     </Card>
   )

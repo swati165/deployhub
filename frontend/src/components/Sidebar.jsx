@@ -81,7 +81,7 @@ function Sidebar({ isOpen, onClose }) {
         </nav>
 
         <div className="px-6 py-4 border-t border-border-subtle">
-          <p className="text-xs text-text-tertiary">MVP · Deployment worker optional</p>
+          <p className="text-xs text-text-tertiary">Demo version</p>
         </div>
       </aside>
     </>

@@ -87,7 +87,7 @@ function Projects() {
           <div className="flex items-start justify-between">
             <div>
               <h2 className="font-semibold">Connect a repository</h2>
-              <p className="text-text-secondary text-xs mt-1">Public GitHub repositories only. Builds run only on a configured isolated runner.</p>
+              <p className="text-text-secondary text-xs mt-1">Public GitHub repositories only. For now, DeployHub can build simple npm projects with no extra packages, a package-lock.json (version 3) and a build script. Deployments are usually switched off in this demo.</p>
             </div>
             <button type="button" aria-label="Close" onClick={() => setShowForm(false)} className="text-text-tertiary hover:text-text-primary"><X size={18} /></button>
           </div>

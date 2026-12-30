@@ -111,7 +111,7 @@ function ProjectDetails() {
         <Card>
           <h2 className="font-semibold mb-2">Deployment target</h2>
           <p className="text-text-secondary text-sm">Docker image → Kubernetes Deployment, Service, and Ingress.</p>
-          <p className="text-xs text-text-tertiary mt-4">A public GitHub repository is required. Builds remain disabled until an isolated runner and cluster are configured.</p>
+          <p className="text-xs text-text-tertiary mt-4">Your repository must be public on GitHub. Only simple npm projects with no extra packages can be built. Deployments are usually switched off in this demo.</p>
         </Card>
       </div>
 
