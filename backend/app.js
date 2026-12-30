@@ -8,6 +8,7 @@ import helmet from 'helmet'
 import jwt from 'jsonwebtoken'
 import { normalizeDeploymentStage, normalizeDeploymentStatus } from '../orchestration/deploymentStates.js'
 import { enqueueDeployment } from '../orchestration/jobQueue.js'
+import { createMailer } from './mailer.js'
 import { validateBranch, validateGitHubUrl, ValidationError } from './validation.js'
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -131,6 +132,7 @@ export function createApp({
   tokenSecret,
   frontendOrigin = 'http://localhost:5173',
   deployAllowedEmails = parseAllowedEmails(process.env.DEPLOY_ALLOWED_EMAILS),
+  mailer = createMailer(),
   clientDirectory = process.env.NODE_ENV === 'production'
     ? fileURLToPath(new URL('../dist/', import.meta.url))
     : null,
@@ -193,6 +195,59 @@ export function createApp({
     }
     const user = publicUser(row)
     res.json({ user, token: issueToken(user, tokenSecret) })
+  }))
+
+  app.post('/api/auth/forgot-password', asyncRoute(async (req, res) => {
+    if (!mailer) return res.status(503).json({ error: 'Password reset by email is not set up on this DeployHub instance.' })
+    const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : ''
+    if (!emailPattern.test(email) || email.length > 254) throw new ValidationError('Enter a valid email address.')
+
+    // The reply is the same, and sent at once, whether or not the account exists,
+    // so this form cannot be used to find out who has an account.
+    res.json({ message: 'If an account exists for that email, a reset link is on its way.' })
+
+    try {
+      const user = await pool.query('SELECT id FROM users WHERE email = $1', [email])
+      if (!user.rows[0]) return
+      const token = randomBytes(32).toString('base64url')
+      // At most one email every two minutes for each account.
+      const stored = await pool.query(
+        `INSERT INTO password_reset_tokens (token_hash, user_id, expires_at)
+         SELECT $1, $2::uuid, NOW() + INTERVAL '30 minutes'
+         WHERE NOT EXISTS (
+           SELECT 1 FROM password_reset_tokens
+           WHERE user_id = $2::uuid AND created_at > NOW() - INTERVAL '2 minutes'
+         )
+         RETURNING token_hash`,
+        [createHash('sha256').update(token).digest('hex'), user.rows[0].id],
+      )
+      if (stored.rows[0]) await mailer.sendPasswordReset(email, token)
+    } catch (error) {
+      console.error('Password reset email failed:', error.message)
+    }
+  }))
+
+  app.post('/api/auth/reset-password', asyncRoute(async (req, res) => {
+    const token = typeof req.body.token === 'string' ? req.body.token : ''
+    const password = typeof req.body.password === 'string' ? req.body.password : ''
+    if (Buffer.byteLength(password, 'utf8') < 12 || Buffer.byteLength(password, 'utf8') > 72) {
+      throw new ValidationError('Password must be between 12 and 72 bytes.')
+    }
+    const passwordHash = await bcrypt.hash(password, 12)
+    // One statement, so a link can be used only once.
+    const result = await pool.query(
+      `WITH used AS (
+         UPDATE password_reset_tokens SET used_at = NOW()
+         WHERE token_hash = $1 AND used_at IS NULL AND expires_at > NOW()
+         RETURNING user_id
+       )
+       UPDATE users SET password_hash = $2 FROM used WHERE users.id = used.user_id
+       RETURNING users.id`,
+      [createHash('sha256').update(token).digest('hex'), passwordHash],
+    )
+    if (!result.rows[0]) return res.status(400).json({ error: 'This reset link is invalid or has expired. Ask for a new one.' })
+    await pool.query('DELETE FROM password_reset_tokens WHERE user_id = $1', [result.rows[0].id])
+    res.status(204).end()
   }))
 
   app.get('/api/auth/me', auth, asyncRoute(async (req, res) => {

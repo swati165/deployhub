@@ -6,6 +6,8 @@ import PublicOnlyRoute from './components/PublicOnlyRoute'
 import NotFound from './pages/NotFound'
 import Login from './pages/login'
 import Signup from './pages/Signup'
+import ForgotPassword from './pages/ForgotPassword'
+import ResetPassword from './pages/ResetPassword'
 import Landing from './pages/Landing'
 import Dashboard from './pages/Dashboard'
 import Projects from './pages/Projects'
@@ -35,6 +37,9 @@ function App() {
       {/* Signed-in users skip these and go straight to the dashboard */}
       <Route path="/login" element={<PublicOnlyRoute><Login /></PublicOnlyRoute>} />
       <Route path="/signup" element={<PublicOnlyRoute><Signup /></PublicOnlyRoute>} />
+
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
 
       {/* Protected routes - user must be logged in to access these */}
       <Route

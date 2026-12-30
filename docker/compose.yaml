@@ -44,6 +44,9 @@ services:
       PORT: "5000"
       FRONTEND_ORIGIN: http://localhost:5173
       DEPLOY_ALLOWED_EMAILS: ${DEPLOY_ALLOWED_EMAILS:-}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      APP_URL: ${APP_URL:-}
     ports:
       - "127.0.0.1:5000:5000"
     depends_on:
